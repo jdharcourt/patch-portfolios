@@ -49,6 +49,43 @@ export function text(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
+/**
+ * For the iOS card programmer. Authenticates with an `Authorization: Bearer`
+ * device token and never reads cookies, so browsers can't be tricked into
+ * calling it (they can't attach that header cross-site without CORS, which
+ * these routes don't grant). Device tokens can only lease and confirm cards.
+ */
+export async function handleDeviceRequest(
+  request: Request,
+  run: (body: Record<string, unknown>, token: string) => Promise<Response>,
+  { requireToken = true } = {},
+): Promise<Response> {
+  if (!request.headers.get("content-type")?.startsWith("application/json"))
+    return json({ error: "Unsupported request." }, 415);
+  const token =
+    /^Bearer ([A-Za-z0-9_-]{20,})$/.exec(
+      request.headers.get("authorization") ?? "",
+    )?.[1] ?? "";
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "Invalid request." }, 400);
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body))
+    return json({ error: "Invalid request." }, 400);
+  try {
+    if (requireToken && !(await readSession(await getDb(), token, "device")))
+      return json({ error: "Sign in again." }, 401);
+    return await run(body as Record<string, unknown>, token);
+  } catch (error) {
+    if (error instanceof UserError)
+      return json({ error: error.message }, error.status);
+    console.error(error);
+    return json({ error: "Something went wrong. Please try again." }, 500);
+  }
+}
+
 /** The visitor's address as reported by Vercel, used only for sign-in limits. */
 export function clientAddress(request: Request): string {
   return (

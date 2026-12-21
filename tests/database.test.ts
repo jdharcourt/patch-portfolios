@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createMemoryDb, resolveDatabaseUrl } from "../src/lib/db";
+import {
+  createMemoryDb,
+  resolveDatabaseUrl,
+  SCHEMA_VERSION,
+} from "../src/lib/db";
 import {
   checkDatabase,
   databaseRegion,
@@ -39,7 +43,7 @@ test("the health check reports non-secret configuration facts", async () => {
   const health = await checkDatabase(async () => db);
   assert.equal(health.ok, true);
   if (health.ok) {
-    assert.equal(health.schemaVersion, 1);
+    assert.equal(health.schemaVersion, SCHEMA_VERSION);
     assert.equal(health.rowLevelSecurity, true);
     assert.equal(health.publicApiAccess, false);
   }

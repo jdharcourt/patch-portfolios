@@ -88,7 +88,9 @@ export default function AdminDashboard({
         <p className="admin-note">
           Each card gets the next card number and a secret, one-time setup link.
           Write the URL column to each NFC tag in order. Setup links are shown
-          only now, so keep the CSV until the cards are written.
+          only now, so keep the CSV until the cards are written. Or skip the CSV
+          and tap blank cards one after another with the Patch Cards iPhone app,
+          which signs in with the admin password.
         </p>
         <form
           className="admin-generate-form"
@@ -207,8 +209,14 @@ export default function AdminDashboard({
               <tr key={card.id}>
                 <td className="mono">{card.id}</td>
                 <td>
-                  <span className={`status ${card.status}`}>
-                    {card.status === "claimed" ? "Set up" : "Waiting"}
+                  <span
+                    className={`status ${card.status === "unclaimed" && card.written ? "written" : card.status}`}
+                  >
+                    {card.status === "claimed"
+                      ? "Set up"
+                      : card.written
+                        ? "Written"
+                        : "Waiting"}
                   </span>
                 </td>
                 <td>

@@ -1,0 +1,416 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		152904C33BC1D17F9ADC0685 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07C9727C1F966E036FA8D0F2 /* SignInView.swift */; };
+		1EA84359192A185B55628E11 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8284EF910905DB62F54E4A6D /* Keychain.swift */; };
+		3FADD51F510BFAA1BF03ACC2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DD73EC8B25948C571C9FECBA /* Assets.xcassets */; };
+		56BAF66B30EB755A071CBC25 /* PatchCardsKit in Frameworks */ = {isa = PBXBuildFile; productRef = E1D93FF9DCEA23774212B5CF /* PatchCardsKit */; };
+		6C32DC1E4FECA579D115134C /* ProgrammerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E5D4301E7FA3EA275942CFA /* ProgrammerView.swift */; };
+		81B91D4B8F5596947C5B12CA /* CoreNFC.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AB3C9B1B4DC998E19FE0475B /* CoreNFC.framework */; };
+		82FC23028FB7E1C6A2A9A2D8 /* CardWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F6B79E173F95FF1AE0DC0AC /* CardWriter.swift */; };
+		BC328A6E32609AC33F5402F6 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 974A45E7813AF82A5CA1DE24 /* AppModel.swift */; };
+		D27A30499E741827B188DA3C /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D632EFF3230E04F10BD1A5DE /* DesignSystem.swift */; };
+		DB92AC06DF0B31685103E851 /* PatchCardsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29870C67A03F876B78BDB71C /* PatchCardsApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		07C9727C1F966E036FA8D0F2 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
+		29870C67A03F876B78BDB71C /* PatchCardsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatchCardsApp.swift; sourceTree = "<group>"; };
+		5F6B79E173F95FF1AE0DC0AC /* CardWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardWriter.swift; sourceTree = "<group>"; };
+		67136C40F3B3C4CD04E67404 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		6851AD9D9398E34CECDE2BC1 /* PatchCards.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PatchCards.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E5D4301E7FA3EA275942CFA /* ProgrammerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgrammerView.swift; sourceTree = "<group>"; };
+		81ED52F0D23F9DD42A410871 /* PatchCards.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PatchCards.entitlements; sourceTree = "<group>"; };
+		8284EF910905DB62F54E4A6D /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		974A45E7813AF82A5CA1DE24 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		A79483538141112D8C3CFC1E /* PatchCardsKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PatchCardsKit; path = PatchCardsKit; sourceTree = SOURCE_ROOT; };
+		AB3C9B1B4DC998E19FE0475B /* CoreNFC.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreNFC.framework; path = System/Library/Frameworks/CoreNFC.framework; sourceTree = SDKROOT; };
+		D632EFF3230E04F10BD1A5DE /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		DD73EC8B25948C571C9FECBA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		646E28B2B960A3DE5501F774 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				56BAF66B30EB755A071CBC25 /* PatchCardsKit in Frameworks */,
+				81B91D4B8F5596947C5B12CA /* CoreNFC.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		083723C534DB63332126C8DB /* App */ = {
+			isa = PBXGroup;
+			children = (
+				974A45E7813AF82A5CA1DE24 /* AppModel.swift */,
+				8284EF910905DB62F54E4A6D /* Keychain.swift */,
+				29870C67A03F876B78BDB71C /* PatchCardsApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		1256E81B3E0373C3629FED43 /* PatchCards */ = {
+			isa = PBXGroup;
+			children = (
+				DD73EC8B25948C571C9FECBA /* Assets.xcassets */,
+				67136C40F3B3C4CD04E67404 /* Info.plist */,
+				81ED52F0D23F9DD42A410871 /* PatchCards.entitlements */,
+				083723C534DB63332126C8DB /* App */,
+				2FA96DEF93A31A9C3E851178 /* NFC */,
+				5B459578ACF228D8DD753958 /* Views */,
+			);
+			path = PatchCards;
+			sourceTree = "<group>";
+		};
+		12DD1B9B5C5BF6D7EDED7B09 = {
+			isa = PBXGroup;
+			children = (
+				BFE96401FC16A0071A37A67C /* Packages */,
+				1256E81B3E0373C3629FED43 /* PatchCards */,
+				B27A6ACBB700229D62443E12 /* Frameworks */,
+				668AA958415F455A210ABC39 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		2FA96DEF93A31A9C3E851178 /* NFC */ = {
+			isa = PBXGroup;
+			children = (
+				5F6B79E173F95FF1AE0DC0AC /* CardWriter.swift */,
+			);
+			path = NFC;
+			sourceTree = "<group>";
+		};
+		5B459578ACF228D8DD753958 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				D632EFF3230E04F10BD1A5DE /* DesignSystem.swift */,
+				7E5D4301E7FA3EA275942CFA /* ProgrammerView.swift */,
+				07C9727C1F966E036FA8D0F2 /* SignInView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		668AA958415F455A210ABC39 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6851AD9D9398E34CECDE2BC1 /* PatchCards.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B27A6ACBB700229D62443E12 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				AB3C9B1B4DC998E19FE0475B /* CoreNFC.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		BFE96401FC16A0071A37A67C /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				A79483538141112D8C3CFC1E /* PatchCardsKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6480B63C11DC6A02B73C5FE4 /* PatchCards */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 84FC135645EB0B3A43227EEB /* Build configuration list for PBXNativeTarget "PatchCards" */;
+			buildPhases = (
+				2C97644989BC0CA4B61077F2 /* Sources */,
+				043533F82D099CE5C2C12063 /* Resources */,
+				646E28B2B960A3DE5501F774 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PatchCards;
+			packageProductDependencies = (
+				E1D93FF9DCEA23774212B5CF /* PatchCardsKit */,
+			);
+			productName = PatchCards;
+			productReference = 6851AD9D9398E34CECDE2BC1 /* PatchCards.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D59984C613F709290B60CC75 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					6480B63C11DC6A02B73C5FE4 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = F29CE6ECCE064C4715C67A10 /* Build configuration list for PBXProject "PatchCards" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 12DD1B9B5C5BF6D7EDED7B09;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7AC4892FEA16E3A0EA3F4432 /* XCLocalSwiftPackageReference "PatchCardsKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 668AA958415F455A210ABC39 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6480B63C11DC6A02B73C5FE4 /* PatchCards */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		043533F82D099CE5C2C12063 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3FADD51F510BFAA1BF03ACC2 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2C97644989BC0CA4B61077F2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BC328A6E32609AC33F5402F6 /* AppModel.swift in Sources */,
+				82FC23028FB7E1C6A2A9A2D8 /* CardWriter.swift in Sources */,
+				D27A30499E741827B188DA3C /* DesignSystem.swift in Sources */,
+				1EA84359192A185B55628E11 /* Keychain.swift in Sources */,
+				DB92AC06DF0B31685103E851 /* PatchCardsApp.swift in Sources */,
+				6C32DC1E4FECA579D115134C /* ProgrammerView.swift in Sources */,
+				152904C33BC1D17F9ADC0685 /* SignInView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0E3577EF63D15FC0D7504241 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		5973FE4C8427468173CF0AA8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		BE3BFA853546AE1F6EEF70B9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PatchCards/PatchCards.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = PatchCards/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.joinpatch.cards;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		CF699442A806ACDB519C08C0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PatchCards/PatchCards.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = PatchCards/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.joinpatch.cards;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		84FC135645EB0B3A43227EEB /* Build configuration list for PBXNativeTarget "PatchCards" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BE3BFA853546AE1F6EEF70B9 /* Debug */,
+				CF699442A806ACDB519C08C0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F29CE6ECCE064C4715C67A10 /* Build configuration list for PBXProject "PatchCards" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0E3577EF63D15FC0D7504241 /* Debug */,
+				5973FE4C8427468173CF0AA8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		7AC4892FEA16E3A0EA3F4432 /* XCLocalSwiftPackageReference "PatchCardsKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = PatchCardsKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		E1D93FF9DCEA23774212B5CF /* PatchCardsKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PatchCardsKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = D59984C613F709290B60CC75 /* Project object */;
+}

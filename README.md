@@ -4,7 +4,7 @@ Community portfolios for [joinpatch.org](https://www.joinpatch.org/), each tied 
 
 ## How it works
 
-1. **Admin** (`/admin`): Patch generates blank cards. Each gets the next card number and a secret one-time setup link, exported as a CSV to write to NFC tags in order.
+1. **Admin** (`/admin`): Patch generates blank cards. Each gets the next card number and a secret one-time setup link, exported as a CSV to write to NFC tags in order. Or use the **Patch Cards** iPhone app in [`ios/`](ios/README.md) to tap blank cards one after another; it fetches each next link itself.
 2. **First tap** (`/nfc/<number>/<key>`): the person picks their name, profile address and a password.
 3. **Every tap after that**: the card opens their profile at `/profile/<name>`, even if they later change the address.
 4. **Profile studio** (`/studio`): owners sign in to fill in the Patch layout (headshot, bio, contact details, links and projects) or replace the whole page with their own HTML, CSS and JavaScript.
