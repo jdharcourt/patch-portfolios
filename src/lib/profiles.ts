@@ -1,4 +1,4 @@
-import profileData from "../../data/profiles.json";
+import exampleData from "../../data/example-profile.json";
 
 export type Profile = {
   readonly id: string;
@@ -46,6 +46,20 @@ const reservedSlugs = new Set([
   "studio",
   "support",
   "www",
+  "about",
+  "account",
+  "accounts",
+  "content",
+  "example",
+  "help",
+  "home",
+  "official",
+  "password",
+  "patch",
+  "reset",
+  "security",
+  "staff",
+  "team",
   "_next",
   "robots",
   "sitemap",
@@ -106,13 +120,19 @@ function list(input: unknown, field: string, max: number): unknown[] {
 
 export function validateProfile(input: unknown): Profile {
   const data = record(input, "Profile");
-  const id = string(data.id, "id", 6, true);
-  if (!/^\d{6}$/.test(id))
-    throw new Error("id must be exactly six digits, stored as a string.");
-  const slug = string(data.slug, "slug", 64, true);
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || reservedSlugs.has(slug)) {
+  const id = string(data.id, "id", 9, true);
+  if (!/^\d{6,9}$/.test(id))
     throw new Error(
-      "slug must use lowercase letters, numbers and single hyphens, and cannot be a reserved name.",
+      "id must be a card number of six to nine digits, stored as a string.",
+    );
+  const slug = string(data.slug, "slug", 64, true);
+  if (
+    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
+    /^\d+$/.test(slug) ||
+    reservedSlugs.has(slug)
+  ) {
+    throw new Error(
+      "slug must use lowercase letters, numbers and single hyphens, cannot be only numbers, and cannot be a reserved name.",
     );
   }
   const email = string(data.email, "email", 254);
@@ -167,72 +187,30 @@ export function validateProfile(input: unknown): Profile {
   return profile;
 }
 
-function validateProfiles(input: unknown[]): Profile[] {
-  const ids = new Set<string>();
-  const slugs = new Set<string>();
-  return input.map((item) => {
-    const profile = validateProfile(item);
-    if (ids.has(profile.id))
-      throw new Error(`Duplicate profile id: ${profile.id}`);
-    if (slugs.has(profile.slug))
-      throw new Error(`Duplicate profile slug: ${profile.slug}`);
-    ids.add(profile.id);
-    slugs.add(profile.slug);
-    return profile;
+/** The fictional profile shown at /example. It is never stored in the database. */
+export const sampleProfile: Profile = validateProfile(exampleData);
+
+/** A new, mostly empty profile created when someone sets up their card. */
+export function blankProfile(id: string, slug: string, name: string): Profile {
+  return validateProfile({
+    id,
+    slug: typeof slug === "string" ? slug.trim().toLowerCase() : slug,
+    name,
+    role: "",
+    location: "",
+    cohort: "",
+    bio: "",
+    email: "",
+    phone: "",
+    website: "",
+    headshot: "",
+    availability: "",
+    currently: "",
+    interests: [],
+    links: [],
+    projects: [],
+    accent: "blue",
   });
-}
-
-export const sampleProfile: Profile = validateProfile(profileData[0]);
-
-// Shown at /example. Looked up by slug so a real profile is never labelled as the example.
-export const EXAMPLE_PROFILE_SLUG = "alex-morgan";
-
-export function getProfiles(): Profile[] {
-  return validateProfiles(profileData);
-}
-
-export function getProfile(slug: string): Profile | undefined {
-  return getProfiles().find((profile) => profile.slug === slug);
-}
-
-export function getProfileByCardId(id: string): Profile | undefined {
-  return getProfiles().find((profile) => profile.id === id);
-}
-
-function safeOrigin(origin: string): string {
-  const parsed = new URL(url(origin, "origin"));
-  if (parsed.pathname !== "/" || parsed.search || parsed.hash)
-    throw new Error(
-      "origin must contain only a scheme and host, without a path, query or fragment.",
-    );
-  return parsed.origin;
-}
-
-export function profileUrl(profile: Profile, origin: string): string {
-  return `${safeOrigin(origin)}/profile/${validateProfile(profile).slug}`;
-}
-
-function csvCell(value: string): string {
-  // Keep spreadsheet formulas inert; card IDs remain literal six-digit text in the CSV.
-  const safe = /^[=+\-@\t\r\n]/.test(value) ? `'${value}` : value;
-  return `"${safe.replace(/"/g, '""')}"`;
-}
-
-export function buildNfcCsv(profiles: Profile[], origin: string): string {
-  const base = safeOrigin(origin);
-  const rows = validateProfiles(profiles).sort(
-    (a, b) => Number(a.id) - Number(b.id),
-  );
-  return (
-    [
-      "card_id,name,url",
-      ...rows.map((profile) =>
-        [profile.id, profile.name, `${base}/nfc/${profile.id}`]
-          .map(csvCell)
-          .join(","),
-      ),
-    ].join("\r\n") + "\r\n"
-  );
 }
 
 function vcardText(value: string): string {
