@@ -20,11 +20,15 @@ The admin API is described in [docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md#program
 
 NFC writing needs a real iPhone (iPhone 7 or later, iOS 17+). The simulator has no NFC; in simulator builds, **Try the demo** shows the flow with made-up links.
 
+Signing needs a team in the paid Apple Developer Program. Apple doesn't let free (Personal Team) Apple IDs use NFC Tag Reading, so Xcode can't sign the app with one.
+
 1. Open `ios/PatchCards.xcodeproj` in Xcode.
 2. Select the **PatchCards** target → **Signing & Capabilities**, choose your team, and change the bundle identifier (`org.joinpatch.cards`) to one your team owns. Xcode registers the **NFC Tag Reading** capability for it.
 3. Choose your iPhone and run.
 
-Cards should be NTAG213/215/216 (or any NFC Forum tag type 2–5) with room for about 60 bytes. Scan a few written cards with the iPhone camera's NFC reader before writing a whole batch.
+Cards should be NTAG213/215/216 (or any NFC Forum tag type 2–5) with room for about 60 bytes.
+
+The programmer screen shows which site the links point at (the deployment's `PUBLIC_ORIGIN`, `www.joinpatch.org` by default). Each card keeps the link it was written with, so before programming a batch, write one card and tap it with a phone to check it opens **Make this card yours**. If it doesn't, set up the joinpatch.org forwarding or `PUBLIC_ORIGIN` first (see [docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md)).
 
 ## Develop
 
