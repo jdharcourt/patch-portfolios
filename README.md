@@ -1,34 +1,34 @@
 # Patch People
 
-Placeholder-first community portfolios inspired by [joinpatch.org](https://www.joinpatch.org/). The editable Paper design is at https://app.paper.design/file/01MABWKR35YXE9TDQX2D835YB6.
+Community portfolios for [joinpatch.org](https://www.joinpatch.org/), each tied to its own NFC card. The editable Paper design is at https://app.paper.design/file/01MABWKR35YXE9TDQX2D835YB6.
 
-## Run
+## How it works
+
+1. **Admin** (`/admin`): Patch generates blank cards. Each gets the next card number and a secret one-time setup link, exported as a CSV to write to NFC tags in order.
+2. **First tap** (`/nfc/<number>/<key>`): the person picks their name, profile address and a password.
+3. **Every tap after that**: the card opens their profile at `/profile/<name>`, even if they later change the address.
+4. **Profile studio** (`/studio`): owners sign in to fill in the Patch layout (headshot, bio, contact details, links and projects) or replace the whole page with their own HTML, CSS and JavaScript.
+5. **Example** (`/example`): a fictional profile, shown on its own.
+
+Owners' custom pages run in an isolated sandbox, and sign-in cookies are pinned to the Patch host with `__Host-`. Owner code can't read sessions or act on anyone's account. See the security model in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Run locally
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local development server on port 3000. `/example` shows the Alex Morgan example portfolio (`/` redirects there), `/profile/alex-morgan` and `/profile/sam-taylor` are individual pages, and `/studio` provides browser-local editing, previews, JSON import/export, and ordered NFC CSV export.
+Local development uses an embedded Postgres in `.data/`, so no database setup is needed. Set `ADMIN_PASSWORD` (16+ characters) and `PUBLIC_ORIGIN=http://localhost:3000` in `.env.local` to try the admin and card flow.
 
 ```sh
 npm test
 npm run typecheck
 npm run build
-npm start
 ```
-
-## What is implemented
-
-- Responsive headshot-led portfolios, biography, contact details, interests, custom links, projects, and three accent themes.
-- Downloadable vCard contacts and copyable profile links.
-- Validated data-driven profile routes with unknown-profile 404s.
-- Stable `/nfc/000001` redirects that follow profile slug changes and are not cached permanently.
-- A local profile studio for editing, creating, saving drafts, and exporting the complete public profile directory.
-- Sequential CSV output for external NFC batch writers. No browser hardware flashing is claimed.
-
-The editor is **not authenticated live publishing**: drafts stay on the browser until their exported JSON is reviewed, copied into `data/profiles.json`, and deployed. Do not publish private contact details without consent. Everyone's published data is public. Live accounts and shared persistent editing require an authentication/database integration, intentionally not simulated here.
 
 ## Deploy
 
-Import the repository into Vercel and keep the detected Next.js settings; no environment variables are needed. To serve profiles at `joinpatch.org/profile/<name>`, the main Patch site forwards `/profile`, `/nfc`, `/example`, `/studio` and `/profile-assets` to this deployment. See [deployment and NFC operations](docs/DEPLOYMENT.md) for the exact setup, the subdomain alternative, publication and permanent card ID rules. No DNS or live joinpatch.org configuration has been changed.
+Vercel with Supabase. Connect Supabase through the Vercel Marketplace (it sets `POSTGRES_URL`), set `ADMIN_PASSWORD`, and deploy. Tables are created automatically with Row Level Security on. To serve profiles at `www.joinpatch.org/profile/<name>`, the main Patch site forwards `/profile`, `/nfc`, `/example`, `/studio` and `/profile-assets` to this deployment.
+
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) covers the full setup, the subdomain alternative, card operations and the security model. No DNS or live joinpatch.org configuration has been changed.
