@@ -1695,6 +1695,10 @@ main:has(.studio-heading) {
   background: #fff3d6;
   color: #7a5000;
 }
+.status.written {
+  background: #eff6ff;
+  color: var(--accent);
+}
 .visually-hidden {
   position: absolute;
   width: 1px;

@@ -5,20 +5,28 @@ import {
   buildCardCsv,
   changePassword,
   claimCard,
+  confirmCardWritten,
   createSession,
   endSession,
   findProfileBySlug,
   generateCards,
   issueCardLink,
+  leaseCardsForWriting,
   listCards,
   loginAdmin,
   loginOwner,
   readSession,
+  releaseCards,
   resetPassword,
   resolveCard,
   updateProfile,
 } from "../src/lib/accounts";
-import { connectionConfig, createMemoryDb, type Db } from "../src/lib/db";
+import {
+  connectionConfig,
+  createMemoryDb,
+  SCHEMA_VERSION,
+  type Db,
+} from "../src/lib/db";
 import { SUPABASE_ROOT_CA } from "../src/lib/supabase-ca";
 import {
   CUSTOM_PAGE_SANDBOX,
@@ -466,6 +474,154 @@ test("admin sign-in needs a strong configured password and is rate limited", asy
   for (let i = 0; i < 10; i++)
     await rejects(loginAdmin(db, "nope", secret), 401, /isn't right/);
   await rejects(loginAdmin(db, secret, secret), 429, /Too many attempts/);
+});
+
+test("the card programmer app signs in with the admin password but gets only a device session", async () => {
+  const db = await createMemoryDb();
+  const secret = "a long admin password";
+  const device = await loginAdmin(db, secret, secret, "1.2.3.4", "device");
+  assert.deepEqual(await readSession(db, device, "device"), { cardId: null });
+  assert.equal(await readSession(db, device, "admin"), undefined);
+  const admin = await loginAdmin(db, secret, secret);
+  assert.equal(await readSession(db, admin, "device"), undefined);
+  // Both share the admin password's attempt limit.
+  for (let i = 0; i < 10; i++)
+    await rejects(
+      loginAdmin(db, "nope", secret, "1.2.3.4", "device"),
+      401,
+      /isn't right/,
+    );
+  await rejects(
+    loginAdmin(db, secret, secret, "1.2.3.4"),
+    429,
+    /Too many attempts/,
+  );
+});
+
+test("the app gets the next card links in order and each one goes to one phone at a time", async () => {
+  const db = await createMemoryDb();
+  const [csv] = await generateCards(db, 1);
+  const first = await leaseCardsForWriting(db, 3);
+  assert.deepEqual(
+    first.map((card) => card.id),
+    ["000002", "000003", "000004"],
+  );
+  for (const card of first) assert.match(card.key, /^[A-Za-z0-9_-]{22}$/);
+  // A second phone never gets links the first phone holds, or CSV/admin cards.
+  const second = await leaseCardsForWriting(db, 2);
+  assert.deepEqual(
+    second.map((card) => card.id),
+    ["000005", "000006"],
+  );
+  assert.ok(![...first, ...second].some((card) => card.id === csv.id));
+  await rejects(leaseCardsForWriting(db, 0), 400, /between 1 and 20/);
+  await rejects(leaseCardsForWriting(db, 21), 400, /between 1 and 20/);
+});
+
+test("a written card works with its link; unwritten links are rotated and reused", async () => {
+  const db = await createMemoryDb();
+  const [a, b, c] = await leaseCardsForWriting(db, 3);
+  await confirmCardWritten(db, a);
+  await confirmCardWritten(db, a); // retries after a lost response are fine
+  assert.deepEqual(await resolveCard(db, a.id, a.key), { kind: "setup" });
+  // The phone gives back b and c; the next lease reuses those numbers with new keys.
+  await releaseCards(db, [b, c]);
+  const again = await leaseCardsForWriting(db, 3);
+  assert.deepEqual(
+    again.map((card) => card.id),
+    [b.id, c.id, "000004"],
+  );
+  assert.notEqual(again[0].key, b.key);
+  assert.deepEqual(await resolveCard(db, b.id, b.key), { kind: "unclaimed" });
+  assert.deepEqual(await resolveCard(db, b.id, again[0].key), {
+    kind: "setup",
+  });
+  // The old phone's late confirmation for b is refused, so it knows to rewrite.
+  await rejects(confirmCardWritten(db, b), 409, /Rewrite this card/);
+  // Written cards are never handed out again, even after their lease ends.
+  await db.query("UPDATE cards SET lease_until = now() - interval '1 second'");
+  const later = await leaseCardsForWriting(db, 2);
+  assert.ok(!later.some((card) => card.id === a.id));
+  // Releasing can't rotate a written card or someone else's link.
+  await releaseCards(db, [a, { id: c.id, key: "wrong" }]);
+  assert.deepEqual(await resolveCard(db, a.id, a.key), { kind: "setup" });
+  await rejects(
+    confirmCardWritten(db, { id: "nope", key: "x" }),
+    404,
+    /Unknown/,
+  );
+});
+
+test("written status shows in the admin list and a replaced link clears it", async () => {
+  const db = await createMemoryDb();
+  const [card] = await leaseCardsForWriting(db, 1);
+  await confirmCardWritten(db, card);
+  assert.equal((await listCards(db))[0].written, true);
+  await issueCardLink(db, card.id);
+  assert.equal((await listCards(db))[0].written, false);
+  // A link issued from the admin page is never rotated by the app.
+  await db.query("UPDATE cards SET lease_until = now() - interval '1 second'");
+  const next = await leaseCardsForWriting(db, 1);
+  assert.equal(next[0].id, "000002");
+});
+
+test("claimed cards are never leased or released, and a late confirmation is accepted", async () => {
+  const db = await createMemoryDb();
+  const [card] = await leaseCardsForWriting(db, 1);
+  await claimCard(db, {
+    cardId: card.id,
+    key: card.key,
+    name: "Ada Lovelace",
+    slug: "ada",
+    password: PASSWORD,
+  });
+  await confirmCardWritten(db, card);
+  assert.equal((await listCards(db))[0].written, true);
+  await releaseCards(db, [card]);
+  await db.query("UPDATE cards SET lease_until = now() - interval '1 second'");
+  const [next] = await leaseCardsForWriting(db, 1);
+  assert.equal(next.id, "000002");
+  assert.deepEqual(await resolveCard(db, card.id), {
+    kind: "profile",
+    slug: "ada",
+  });
+});
+
+test("a version 1 database upgrades in place and keeps its cards and sessions", async () => {
+  const db = await createMemoryDb(`
+    CREATE TABLE patch_schema (version integer NOT NULL);
+    INSERT INTO patch_schema VALUES (1);
+    CREATE SEQUENCE card_number_seq;
+    CREATE TABLE cards (
+      id text PRIMARY KEY,
+      status text NOT NULL DEFAULT 'unclaimed' CHECK (status IN ('unclaimed', 'claimed')),
+      claim_hash text, reset_hash text, reset_expires_at timestamptz,
+      created_at timestamptz NOT NULL DEFAULT now(), claimed_at timestamptz
+    );
+    CREATE TABLE sessions (
+      token_hash text PRIMARY KEY,
+      role text NOT NULL CHECK (role IN ('owner', 'admin')),
+      card_id text REFERENCES cards (id) ON DELETE CASCADE,
+      expires_at timestamptz NOT NULL
+    );
+    SELECT setval('card_number_seq', 1);
+    INSERT INTO cards (id, claim_hash) VALUES ('000001', 'old');
+    INSERT INTO sessions VALUES ('t', 'admin', NULL, now() + interval '1 hour');
+  `);
+  const [{ version }] = await db.query<{ version: number }>(
+    "SELECT max(version) AS version FROM patch_schema",
+  );
+  assert.equal(version, SCHEMA_VERSION);
+  const [old] = await listCards(db);
+  assert.deepEqual([old.id, old.written], ["000001", false]);
+  assert.equal((await db.query("SELECT 1 FROM sessions")).length, 1);
+  // Cards from before the app existed keep their links; new ones follow on.
+  const [next] = await leaseCardsForWriting(db, 1);
+  assert.equal(next.id, "000002");
+  assert.ok(await createSession(db, "device", null));
+  await assert.rejects(
+    db.query("INSERT INTO sessions VALUES ('x', 'root', NULL, now())"),
+  );
 });
 
 test("passwords are salted scrypt hashes", async () => {

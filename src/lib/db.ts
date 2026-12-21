@@ -13,7 +13,7 @@ type Engine = Db & { exec(sql: string): Promise<void> };
 
 // Bump when SCHEMA changes. Runs once per version, serialized by an advisory lock
 // held for the implicit transaction of this multi-statement query.
-const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 const SCHEMA = `
 SELECT pg_advisory_xact_lock(724053101);
 CREATE TABLE IF NOT EXISTS patch_schema (version integer NOT NULL);
@@ -27,6 +27,12 @@ CREATE TABLE IF NOT EXISTS cards (
   created_at timestamptz NOT NULL DEFAULT now(),
   claimed_at timestamptz
 );
+-- v2: card programming from the iOS app. link_issued_via records who last
+-- received the card's setup link ('csv', 'admin' or 'app'); only unwritten
+-- 'app' links whose lease has expired may be rotated and handed out again.
+ALTER TABLE cards ADD COLUMN IF NOT EXISTS link_issued_via text NOT NULL DEFAULT 'csv';
+ALTER TABLE cards ADD COLUMN IF NOT EXISTS lease_until timestamptz;
+ALTER TABLE cards ADD COLUMN IF NOT EXISTS written_at timestamptz;
 CREATE TABLE IF NOT EXISTS profiles (
   card_id text PRIMARY KEY REFERENCES cards (id),
   slug text NOT NULL UNIQUE,
@@ -38,10 +44,13 @@ CREATE TABLE IF NOT EXISTS profiles (
 );
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash text PRIMARY KEY,
-  role text NOT NULL CHECK (role IN ('owner', 'admin')),
+  role text NOT NULL,
   card_id text REFERENCES cards (id) ON DELETE CASCADE,
   expires_at timestamptz NOT NULL
 );
+ALTER TABLE sessions DROP CONSTRAINT IF EXISTS sessions_role_check;
+ALTER TABLE sessions ADD CONSTRAINT sessions_role_check
+  CHECK (role IN ('owner', 'admin', 'device'));
 CREATE TABLE IF NOT EXISTS login_failures (
   account text PRIMARY KEY,
   failures integer NOT NULL,
@@ -199,9 +208,13 @@ async function localEngine(dataDir?: string): Promise<Engine> {
   };
 }
 
-/** In-memory database with the schema applied, for tests. */
-export async function createMemoryDb(): Promise<Db> {
+/**
+ * In-memory database with the schema applied, for tests. `before` runs first,
+ * so a test can lay down an older schema and check the upgrade.
+ */
+export async function createMemoryDb(before?: string): Promise<Db> {
   const engine = await localEngine();
+  if (before) await engine.exec(before);
   await ensureSchema(engine);
   return engine;
 }

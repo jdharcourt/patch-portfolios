@@ -5,7 +5,7 @@ This is a Next.js App Router app backed by Postgres (Supabase in production). It
 - **Public profiles** at `/profile/<name>`, either in the Patch layout or as the owner's own HTML and JS. `/example` shows a fictional example profile.
 - **Card links** at `/nfc/<card number>/<setup key>`, written to each NFC card.
 - **Profile studio** at `/studio`, where owners sign in and edit their profile.
-- **Card admin** at `/admin`, where Patch staff generate blank cards and reissue links.
+- **Card admin** at `/admin`, where Patch staff generate blank cards and reissue links. The **Patch Cards** iPhone app ([`ios/`](../ios/README.md)) uses `/admin/api/device/*` to write cards one after another.
 
 ## 1. Connect Supabase
 
@@ -40,7 +40,7 @@ Security details of the connection:
 1. Import `jdharcourt/patch-portfolios` into Vercel and keep the detected **Next.js** preset. `package.json` pins Node `24.x`.
 2. Connect Supabase and set `ADMIN_PASSWORD` (steps 1 and 2), then redeploy.
 3. Open `/admin/api/health` on the production URL. A correctly configured deployment returns `"ok": true` with:
-   - `schemaVersion: 1`;
+   - `schemaVersion: 2`;
    - `rowLevelSecurity: true`;
    - `publicApiAccess: false`.
 
@@ -93,8 +93,18 @@ export default function middleware(request: Request) {
    - Each card gets the next number from a Postgres sequence (`000001`, `000002`, …). Numbers are never reused or renumbered.
    - Each card also gets a random 128-bit setup key. Only its SHA-256 hash is stored.
    - The CSV (`card_id,url`) downloads immediately. **Setup links are shown only at generation time**, so keep the CSV until every card is written.
-2. Write each `url` to its card as an **NDEF URI record**, in card-number order, using a separate NFC writer. Import `card_id` as text so leading zeros survive. Scan a few written cards on a phone before writing the whole batch, and lock tags only after checking them. This app doesn't program NFC hardware.
+2. Write each `url` to its card as an **NDEF URI record**, in card-number order, using a separate NFC writer. Import `card_id` as text so leading zeros survive. Scan a few written cards on a phone before writing the whole batch, and lock tags only after checking them. Or skip the CSV and use the iPhone app (below).
 3. The first tap shows **Make this card yours**: name, profile address and a password of at least 10 characters. Setting up the card consumes its setup key and signs the owner in to the studio. From then on, every tap of that card redirects to the owner's current profile, even after they change their profile address.
+
+### Programming cards with the iPhone app
+
+The **Patch Cards** app in [`ios/`](../ios/README.md) writes cards without a CSV. Sign in with the admin site's address (such as `patch-portfolios.vercel.app`, not joinpatch.org) and `ADMIN_PASSWORD`, tap **Start tapping**, then hold blank cards to the top of the iPhone one after another. Each card gets the next card number and its own setup link; nothing needs to be touched between cards.
+
+- The app fetches a few links at a time. Each link is leased to that one phone for 30 minutes, so two phones never write the same card.
+- After writing a card, the app confirms it, and the card shows **Written** in `/admin`. Links the app fetched but didn't write are returned when you stop, or after the lease ends. They are then reused with a new key, which is safe because no card carries them.
+- Cards that already hold a Patch card link are never overwritten, so leaving a card on the phone is harmless.
+- The app's session is a 12-hour bearer token that can only fetch, confirm and return card links. It shares the admin password's sign-in limits.
+- Cards from the CSV or **New setup link** are never touched by the app.
 
 Admin tools for cards:
 
@@ -109,8 +119,11 @@ Admin tools for cards:
   - In production the cookies are `__Host-patch_owner` (SameSite=Lax, 30 days) and `__Host-patch_admin` (SameSite=Strict, 12 hours).
   - The `__Host-` prefix makes the browser require `Secure`, `Path=/` and no `Domain`, so each cookie is pinned to the exact host that set it. Subdomains can't read or overwrite it.
   - Both cookies are HttpOnly, so page scripts can't read them.
+- **iPhone app tokens.**
+  - `/admin/api/device/*` accepts only an `Authorization: Bearer` device token (random 256-bit, hash stored, 12 hours) and never reads cookies. Browsers can't add that header cross-site, so other pages can't use a signed-in admin's session against it.
+  - A device token can only fetch, confirm and return card links. It can't open `/admin`, list cards or owners, or issue reset links.
 - **Writes only from Patch pages.**
-  - Every state-changing endpoint requires `Sec-Fetch-Site: same-origin`, or, on browsers without that header, an `Origin` matching the site or `PUBLIC_ORIGIN`.
+  - Every state-changing endpoint except the iPhone app's (above) requires `Sec-Fetch-Site: same-origin`, or, on browsers without that header, an `Origin` matching the site or `PUBLIC_ORIGIN`.
   - Every such endpoint also requires a JSON body.
   - Cross-site forms, other sites, subdomains and owners' sandboxed pages are all refused.
 - **Owner-written HTML and JS.**

@@ -1,0 +1,5 @@
+PatchCards.xcodeproj/xcuserdata/
+PatchCards.xcodeproj/project.xcworkspace/xcuserdata/
+PatchCardsKit/.build/
+PatchCardsKit/.swiftpm/
+build/
