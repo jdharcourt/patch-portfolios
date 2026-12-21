@@ -56,19 +56,19 @@ export function buildStarterHtml(profile: Profile): string {
 </head>
 <body>
   <header>
-    <div class="label">+ The Patch community${profile.cohort ? ` / ${escape(profile.cohort)}` : ""}</div>
+    <div class="label">+ Patch community${profile.cohort ? ` / ${escape(profile.cohort)}` : ""}</div>
     <h1>${escape(profile.name)}<span>.</span></h1>
-    <p class="role">${escape(profile.role || "Builder, curious mind & work in progress.")}</p>
+    ${profile.role ? `<p class="role">${escape(profile.role)}</p>` : ""}
   </header>
   <main>
     <div class="label">01 / A little about me</div>
-    <h2>Good things start with a little curiosity.</h2>
+    <h2>Hi, I&rsquo;m ${escape(profile.name.split(/\s+/)[0])}.</h2>
 ${bio || "      <p>Tell your story here.</p>"}
     <div class="contacts">
       ${contacts.join("\n      ") || '<a href="mailto:you@example.com">Say hello</a>'}
     </div>
   </main>
-  <footer>Good people. Great possibilities. &middot; <span id="year"></span></footer>
+  <footer>Build something great! &middot; <span id="year"></span></footer>
   <script>
     // Your JavaScript runs here, isolated from Patch sign-in sessions.
     document.getElementById("year").textContent = new Date().getFullYear();

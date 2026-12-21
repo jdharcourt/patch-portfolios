@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
+import type { ReactNode } from "react";
 
 // Plain anchors throughout: these paths can belong to another app on joinpatch.org.
 export default function Header({ children }: { children?: ReactNode }) {
@@ -14,12 +14,12 @@ export default function Header({ children }: { children?: ReactNode }) {
           height="38"
         />
         <span className="brand-divider" />
-        <span className="eyebrow">People</span>
+        <span className="eyebrow">Community</span>
       </a>
       <nav aria-label="Main navigation">
         {children ?? (
           <a className="community-link" href="https://www.joinpatch.org/">
-            Meet the community <ArrowUpRight size={14} />
+            joinpatch.org <ArrowUpRight size={14} />
           </a>
         )}
       </nav>

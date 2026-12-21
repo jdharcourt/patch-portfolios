@@ -6,7 +6,7 @@ import { getDb } from "@/lib/db";
 import { ownerSession } from "@/lib/server";
 
 export const metadata = {
-  title: "Profile studio — Patch People",
+  title: "Profile studio — Patch",
   robots: { index: false, follow: false },
 };
 

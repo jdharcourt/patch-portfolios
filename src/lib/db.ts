@@ -128,9 +128,30 @@ export function getDb(): Promise<Db> {
   return shared.__patchDb;
 }
 
+/**
+ * Finds the Postgres connection string. The Supabase integration on Vercel sets
+ * POSTGRES_URL (pooled), or <PREFIX>_POSTGRES_URL when connected with a custom
+ * prefix. The direct and Prisma variants are deliberately not used.
+ */
+export function resolveDatabaseUrl(
+  env: Record<string, string | undefined> = process.env,
+): { name: string; url: string } | undefined {
+  for (const name of ["DATABASE_URL", "POSTGRES_URL"])
+    if (env[name]) return { name, url: env[name]! };
+  const prefixed = Object.keys(env)
+    .filter((name) => /^[A-Z0-9_]+_POSTGRES_URL$/.test(name) && env[name])
+    .sort();
+  if (prefixed.length > 1)
+    throw new Error(
+      `Several database connections are configured (${prefixed.join(", ")}). Set DATABASE_URL to choose one.`,
+    );
+  return prefixed[0]
+    ? { name: prefixed[0], url: env[prefixed[0]]! }
+    : undefined;
+}
+
 async function open(): Promise<Db> {
-  // POSTGRES_URL is what the Supabase integration on Vercel sets (transaction pooler).
-  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const url = resolveDatabaseUrl()?.url;
   let engine: Engine;
   if (url) {
     // Queries never set a statement name, so they work through Supabase's
@@ -150,8 +171,11 @@ async function open(): Promise<Db> {
     // An embedded database would silently lose data on serverless hosts.
     if (process.env.VERCEL || process.env.NODE_ENV === "production") {
       if (!process.env.PATCH_LOCAL_DB) {
-        throw new Error(
-          "No database configured. Connect Supabase to this Vercel project (it sets POSTGRES_URL) or set DATABASE_URL.",
+        throw Object.assign(
+          new Error(
+            "No database configured. Connect Supabase to this Vercel project (it sets POSTGRES_URL) or set DATABASE_URL, then redeploy.",
+          ),
+          { code: "PATCH_NO_DATABASE" },
         );
       }
     }

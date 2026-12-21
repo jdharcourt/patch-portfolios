@@ -20,7 +20,7 @@ export async function generateMetadata({
   const stored = await load((await params).slug);
   return {
     title: stored
-      ? `${stored.profile.name} — Patch People`
+      ? `${stored.profile.name} — Patch`
       : "Profile not found — Patch",
     description: stored?.profile.bio.slice(0, 160) || undefined,
   };

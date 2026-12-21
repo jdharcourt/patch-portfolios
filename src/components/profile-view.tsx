@@ -50,13 +50,12 @@ export function Portrait({
             />
           </svg>
         )}
-        <span className="image-note">
-          {profile.headshot && !failed ? "PATCH PEOPLE" : "YOUR PHOTO HERE"}
-        </span>
+        {!(profile.headshot && !failed) && (
+          <span className="image-note">YOUR PHOTO HERE</span>
+        )}
       </div>
       <div className="portrait-caption">
-        FIG. {Number(profile.id).toString().padStart(3, "0")} — A WORK IN
-        PROGRESS
+        {profile.cohort || "Patch community"}
       </div>
     </div>
   );
@@ -96,19 +95,15 @@ export default function ProfileView({
           <span className="blueprint-cross top-left">+</span>
           <span className="blueprint-cross top-right">+</span>
           <span className="blueprint-reference">
-            PATCH PEOPLE / DRAWING NO. {p.id}
+            DWG-{p.id} — PATCH COMMUNITY
           </span>
-          <span className="blueprint-scale">
-            SCALE 1:1 — ALWAYS IN PROGRESS
-          </span>
+          <span className="blueprint-scale">SCALE 1:1</span>
         </div>
         <div className="portrait-wrap">
-          <div className="photo-annotation eyebrow">
-            FIG. {Number(p.id)} — MEET THE BUILDER
-          </div>
+          <div className="photo-annotation eyebrow">FIG. 1 — {p.name}</div>
           <Portrait key={p.headshot} profile={p} />
           <span className="hand-note">
-            the next chapter starts here{" "}
+            Building together{" "}
             <svg viewBox="0 0 65 32" width="60">
               <path
                 d="M3 5Q39 38 59 4m-15 3 16-4-2 16"
@@ -121,8 +116,13 @@ export default function ProfileView({
         </div>
         <div className="identity">
           <div className="eyebrow accent">
-            <span className="tiny-star">+</span> The Patch community{" "}
-            <span className="label-slash">/</span> {p.cohort}
+            <span className="tiny-star">+</span> Patch community
+            {p.cohort && (
+              <>
+                {" "}
+                <span className="label-slash">/</span> {p.cohort}
+              </>
+            )}
           </div>
           <h1>
             {p.name}
@@ -187,7 +187,7 @@ export default function ProfileView({
           <span>03</span> Get in touch
         </a>
         <span className="index-note">
-          A LITTLE INTRODUCTION. A LOT OF POSSIBILITY.
+          TALENT IS EVERYWHERE. OPPORTUNITY IS NOT.
         </span>
       </nav>
       <div className="profile-columns">
@@ -232,22 +232,19 @@ export default function ProfileView({
               </span>
             </section>
           )}
-          <div className="member-stamp">
+          <a className="member-stamp" href="https://www.joinpatch.org/">
             <span className="stamp-symbol">↗</span>
             <div className="eyebrow">
-              Made of curiosity.
+              Patch community
               <br />
-              <span>Part of Patch.</span>
+              <span>joinpatch.org</span>
             </div>
-          </div>
+          </a>
         </aside>
         <div className="main-details">
           <section className="about" id="about">
             <h2 className="eyebrow">01 / A little about me</h2>
-            <h3>
-              Good things start with
-              <br className="desktop-break" /> a little curiosity.
-            </h3>
+            <h3>Hi, I’m {p.name.split(/\s+/)[0]}.</h3>
             <div className="bio">
               {p.bio
                 .split("\n")
@@ -329,10 +326,10 @@ export default function ProfileView({
             width="102"
             height="32"
           />
-          <p>Good people. Great possibilities.</p>
+          <p>Build something great!</p>
         </div>
         <a href="https://www.joinpatch.org/" className="eyebrow">
-          Part of Patch <ArrowUpRight size={14} />
+          joinpatch.org <ArrowUpRight size={14} />
         </a>
         <span className="eyebrow folio">Profile {p.id}</span>
       </footer>

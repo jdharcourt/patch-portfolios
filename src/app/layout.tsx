@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "Patch People — Good people. Great possibilities.",
+  title: "Patch - Ireland's Community for Exceptional Young Technologists",
   description:
-    "Meet the curious minds building what comes next. Personal portfolios from the Patch community.",
-  icons: { icon: "/profile-assets/icon.svg" },
+    "Patch is Ireland’s community for ambitious young technologists, scientists, and entrepreneurs.",
+  // Patch's own favicon, as served by joinpatch.org.
+  icons: {
+    icon: { url: "/profile-assets/favicon.png", type: "image/png" },
+  },
 };
 export default function RootLayout({
   children,
