@@ -1,35 +1,34 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  buildNfcCsv,
+  blankProfile,
   buildVCard,
-  EXAMPLE_PROFILE_SLUG,
-  getProfile,
-  getProfileByCardId,
-  getProfiles,
-  profileUrl,
   sampleProfile,
   validateProfile,
 } from "../src/lib/profiles";
+import { buildStarterHtml } from "../src/lib/starter-template";
 
-test("fixtures validate and lookups preserve zero-padded stable IDs", () => {
-  assert.equal(getProfiles().length, 2);
+test("the example profile is valid placeholder content", () => {
   assert.equal(sampleProfile.name, "Alex Morgan");
-  assert.equal(getProfile(EXAMPLE_PROFILE_SLUG)?.name, "Alex Morgan");
-  assert.equal(getProfile("alex-morgan")?.id, "000001");
-  assert.equal(getProfileByCardId("000002")?.slug, "sam-taylor");
-  assert.equal(getProfileByCardId("2"), undefined);
-  assert.equal(getProfile("missing"), undefined);
+  assert.equal(sampleProfile.slug, "alex-morgan");
+  assert.equal(sampleProfile.id, "000001");
   assert.equal(sampleProfile.headshot, "");
-  assert.equal(new Set(getProfiles().map((p) => p.id)).size, 2);
-  assert.equal(new Set(getProfiles().map((p) => p.slug)).size, 2);
+});
+
+test("a new card profile starts blank with the chosen name and address", () => {
+  const profile = blankProfile("000042", " Ada-Lovelace ", "Ada Lovelace");
+  assert.equal(profile.slug, "ada-lovelace");
+  assert.equal(profile.name, "Ada Lovelace");
+  assert.deepEqual(profile.links, []);
+  assert.throws(() => blankProfile("000042", "studio", "Ada"), /reserved/);
+  assert.throws(() => blankProfile("000042", "ada", ""), /required/);
 });
 
 test("IDs are immutable and each read returns independent data", () => {
   const profile = validateProfile(sampleProfile);
   assert.equal(Reflect.set(profile, "id", "000099"), false);
   profile.interests.push("Changed");
-  assert.ok(!getProfiles()[0].interests.includes("Changed"));
+  assert.ok(!sampleProfile.interests.includes("Changed"));
 });
 
 test("validation rejects malformed records and unsafe URLs", () => {
@@ -37,7 +36,7 @@ test("validation rejects malformed records and unsafe URLs", () => {
     assert.throws(() => validateProfile(input), /object/);
   for (const [field, value, message] of [
     ["id", 1, /string/],
-    ["id", "123", /six digits/],
+    ["id", "123", /six to nine digits/],
     ["slug", "Hello World", /slug/],
     ["slug", "studio", /reserved/],
     ["slug", "a--b", /slug/],
@@ -80,55 +79,18 @@ test("optional URLs may be blank; valid http(s) URLs and email accepted", () => 
       .website,
     "http://example.com",
   );
-  assert.equal(
-    profileUrl(sampleProfile, "https://joinpatch.org/"),
-    "https://joinpatch.org/profile/alex-morgan",
-  );
-  for (const origin of [
-    "javascript:alert(1)",
-    "https://example.com/path",
-    "https://example.com?query=1",
-    "https://example.com/#hash",
-  ]) {
-    assert.throws(() => profileUrl(sampleProfile, origin));
-  }
 });
 
-test("NFC CSV sorts existing IDs without renumbering, escapes CSV, and rejects duplicates", () => {
-  const profiles = getProfiles().reverse();
-  profiles[1].name = 'Alex, "A"\nMorgan';
-  const csv = buildNfcCsv(profiles, "https://joinpatch.org");
-  assert.ok(
-    csv.startsWith(
-      'card_id,name,url\r\n"000001","Alex, ""A""\nMorgan","https://joinpatch.org/nfc/000001"',
-    ),
-  );
-  assert.ok(
-    csv.includes('"000002","Sam Taylor","https://joinpatch.org/nfc/000002"'),
-  );
-  assert.equal(profiles[0].id, "000002");
-  assert.throws(
-    () => buildNfcCsv([sampleProfile, sampleProfile], "https://joinpatch.org"),
-    /Duplicate profile id/,
-  );
-  assert.throws(
-    () =>
-      buildNfcCsv(
-        [sampleProfile, { ...sampleProfile, id: "000009" }],
-        "https://joinpatch.org",
-      ),
-    /Duplicate profile slug/,
-  );
-  assert.ok(
-    buildNfcCsv(
-      [{ ...sampleProfile, name: "=1+1" }],
-      "https://joinpatch.org",
-    ).includes('"\'=1+1"'),
-  );
-  assert.equal(
-    buildNfcCsv([], "https://joinpatch.org"),
-    "card_id,name,url\r\n",
-  );
+test("the custom page starter escapes profile text", () => {
+  const html = buildStarterHtml({
+    ...sampleProfile,
+    name: '<script>alert("x")</script>',
+    links: [{ label: "Site", url: 'https://example.com/"><img src=x>' }],
+  });
+  assert.ok(html.startsWith("<!doctype html>"));
+  assert.ok(!html.includes('<script>alert("x")'));
+  assert.ok(html.includes("&lt;script&gt;alert(&quot;x&quot;)"));
+  assert.ok(!html.includes('"><img src=x>'));
 });
 
 test("vCard escapes text, prevents line injection, and folds Unicode at 75 bytes", () => {
