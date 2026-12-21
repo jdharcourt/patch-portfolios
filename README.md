@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Open the local development server on port 3000. `/` shows the Alex Morgan example, `/profile/alex-morgan` and `/profile/sam-taylor` are individual pages, and `/studio` provides browser-local editing, previews, JSON import/export, and ordered NFC CSV export.
+Open the local development server on port 3000. `/example` shows the Alex Morgan example portfolio (`/` redirects there), `/profile/alex-morgan` and `/profile/sam-taylor` are individual pages, and `/studio` provides browser-local editing, previews, JSON import/export, and ordered NFC CSV export.
 
 ```sh
 npm test
@@ -31,4 +31,4 @@ The editor is **not authenticated live publishing**: drafts stay on the browser 
 
 ## Deploy
 
-Import the repository into Vercel and keep the detected Next.js settings; no environment variables are needed. To serve profiles at `joinpatch.org/profile/<name>`, the main Patch site forwards `/profile`, `/nfc`, `/studio` and `/profile-assets` to this deployment. See [deployment and NFC operations](docs/DEPLOYMENT.md) for the exact setup, the subdomain alternative, publication and permanent card ID rules. No DNS or live joinpatch.org configuration has been changed.
+Import the repository into Vercel and keep the detected Next.js settings; no environment variables are needed. To serve profiles at `joinpatch.org/profile/<name>`, the main Patch site forwards `/profile`, `/nfc`, `/example`, `/studio` and `/profile-assets` to this deployment. See [deployment and NFC operations](docs/DEPLOYMENT.md) for the exact setup, the subdomain alternative, publication and permanent card ID rules. No DNS or live joinpatch.org configuration has been changed.

@@ -184,6 +184,9 @@ function validateProfiles(input: unknown[]): Profile[] {
 
 export const sampleProfile: Profile = validateProfile(profileData[0]);
 
+// Shown at /example. Looked up by slug so a real profile is never labelled as the example.
+export const EXAMPLE_PROFILE_SLUG = "alex-morgan";
+
 export function getProfiles(): Profile[] {
   return validateProfiles(profileData);
 }

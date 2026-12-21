@@ -9,7 +9,7 @@ This is a data-driven Next.js App Router application, not a hosted account syste
 3. Run `npx tsx --test tests/profiles.test.ts`, the project's type check and production build. The imported directory validates every record and rejects duplicate IDs and slugs. Review all links, text, and consent before publishing.
 4. Commit the reviewed data change and deploy through the normal hosting workflow. Redeploy for each published data update. Check the profile URL, stable NFC redirect, contact download and external links on the production origin.
 
-The included Alex Morgan (`000001`) and Sam Taylor (`000002`) records are fictional examples with reserved example.com contact details. Replace them before launching a real directory. Remote headshots should use an HTTPS image host you control or trust; do not use tracking URLs or upload personal images without permission.
+The included Alex Morgan (`000001`) and Sam Taylor (`000002`) records are fictional examples with reserved example.com contact details. Alex Morgan is the example portfolio at `/example` (set by `EXAMPLE_PROFILE_SLUG` in `src/lib/profiles.ts`); `/example` returns 404 if that record is removed. Replace the examples before launching a real directory. Remote headshots should use an HTTPS image host you control or trust; do not use tracking URLs or upload personal images without permission.
 
 ## Deploy on Vercel
 
@@ -18,9 +18,9 @@ The app deploys to Vercel with no extra configuration and no environment variabl
 1. In Vercel, choose **Add New → Project** and import `jdharcourt/patch-portfolios`.
 2. Keep the detected **Next.js** preset and the defaults (`npm install`, `next build`, output handled by Vercel). `package.json` pins Node `24.x`.
 3. Deploy. Every push to the production branch redeploys; pull requests get preview deployments.
-4. Check `/profile/alex-morgan`, `/nfc/000001` (redirects to the profile), `/studio`, and an unknown profile (404) on the production URL.
+4. Check `/example`, `/profile/alex-morgan`, `/nfc/000001` (redirects to the profile), `/studio`, and an unknown profile (404) on the production URL.
 
-All of this app's own files live under `/profile-assets` (`assetPrefix` in `next.config.ts` moves Next.js's `/_next` files there, and images live in `public/profile-assets`). The app therefore only owns `/profile/*`, `/nfc/*`, `/studio` and `/profile-assets/*`, which lets it share a domain with the main Patch site.
+All of this app's own files live under `/profile-assets` (`assetPrefix` in `next.config.ts` moves Next.js's `/_next` files there, and images live in `public/profile-assets`). The app therefore only owns `/profile/*`, `/nfc/*`, `/example`, `/studio` and `/profile-assets/*`, which lets it share a domain with the main Patch site. On its own domain, `/` redirects to `/example`.
 
 ## Hostnames and routing
 
@@ -36,7 +36,13 @@ import { rewrite } from "@vercel/functions";
 const PROFILES_ORIGIN = "https://patch-portfolios.vercel.app";
 
 export const config = {
-  matcher: ["/profile/:path*", "/nfc/:path*", "/studio", "/profile-assets/:path*"],
+  matcher: [
+    "/profile/:path*",
+    "/nfc/:path*",
+    "/example",
+    "/studio",
+    "/profile-assets/:path*",
+  ],
 };
 
 export default function middleware(request: Request) {
@@ -49,7 +55,7 @@ Drop `/studio` from the matcher if the editor should only be reachable on the Ve
 
 ### Option B: profiles.joinpatch.org
 
-Add `profiles.joinpatch.org` under **Settings → Domains** in this Vercel project and create the DNS record Vercel shows. No changes to the main site are needed; URLs become `https://profiles.joinpatch.org/profile/<slug>` and `/nfc/<id>`. Set the studio's NFC origin to this hostname before exporting card URLs.
+Add `profiles.joinpatch.org` under **Settings → Domains** in this Vercel project and create the DNS record Vercel shows. No changes to the main site are needed; URLs become `https://profiles.joinpatch.org/profile/<slug>`, `/nfc/<id>` and `/example`. Set the studio's NFC origin to this hostname before exporting card URLs.
 
 Do not program production cards with preview deployments, localhost, HTTP endpoints or domains you do not control. Keep the chosen NFC hostname available permanently, including across hosting migrations.
 

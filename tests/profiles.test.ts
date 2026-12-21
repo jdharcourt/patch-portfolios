@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   buildNfcCsv,
   buildVCard,
+  EXAMPLE_PROFILE_SLUG,
   getProfile,
   getProfileByCardId,
   getProfiles,
@@ -14,6 +15,7 @@ import {
 test("fixtures validate and lookups preserve zero-padded stable IDs", () => {
   assert.equal(getProfiles().length, 2);
   assert.equal(sampleProfile.name, "Alex Morgan");
+  assert.equal(getProfile(EXAMPLE_PROFILE_SLUG)?.name, "Alex Morgan");
   assert.equal(getProfile("alex-morgan")?.id, "000001");
   assert.equal(getProfileByCardId("000002")?.slug, "sam-taylor");
   assert.equal(getProfileByCardId("2"), undefined);
