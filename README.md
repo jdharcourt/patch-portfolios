@@ -1,4 +1,4 @@
-# Patch People
+# Patch community profiles
 
 Community portfolios for [joinpatch.org](https://www.joinpatch.org/), each tied to its own NFC card. The editable Paper design is at https://app.paper.design/file/01MABWKR35YXE9TDQX2D835YB6.
 

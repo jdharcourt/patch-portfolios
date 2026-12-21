@@ -11,7 +11,7 @@ export default function NotFound() {
           yet.
         </p>
         <a href="/" className="button primary">
-          Back to Patch People ↗
+          Back to Patch ↗
         </a>
       </main>
     </div>

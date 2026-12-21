@@ -13,6 +13,10 @@ This is a Next.js App Router app backed by Postgres (Supabase in production). It
 
 **Existing Supabase project.** In Supabase, open **Connect → Transaction pooler** and copy the connection string (port `6543`, host `*.pooler.supabase.com`), with your database password filled in. Set it in Vercel as `DATABASE_URL`. `DATABASE_URL` wins if both variables are set.
 
+If the integration was connected with a custom prefix (for example `SUPABASE_POSTGRES_URL`), the app finds the prefixed `…_POSTGRES_URL` automatically. It never uses the `…_NON_POOLING` or `…_PRISMA_URL` variants.
+
+**Redeploy after connecting.** Vercel only gives environment variables to deployments created after they were added. Connecting Supabase doesn't update the deployment that is already live, so redeploy (**Deployments → ⋯ → Redeploy**) or push a commit.
+
 You don't need to run any SQL. On its first request, the app creates its tables (`cards`, `profiles`, `sessions`, `login_failures`, `patch_schema`) and the `card_number_seq` sequence in the `public` schema. It also enables Row Level Security and revokes access for Supabase's `anon` and `authenticated` roles, so the Supabase Data API (and anyone holding the anon key) can't read or change them. The app connects as the table owner, which RLS doesn't restrict. Leave RLS on and don't add policies to these tables.
 
 Security details of the connection:
@@ -25,7 +29,7 @@ Security details of the connection:
 
 | Variable                         | Required        | Purpose                                                                                                                                                                   |
 | -------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POSTGRES_URL` or `DATABASE_URL` | Yes             | Supabase transaction pooler connection string. `POSTGRES_URL` is set by the Supabase integration.                                                                         |
+| `POSTGRES_URL` or `DATABASE_URL` | Yes             | Supabase transaction pooler connection string. `POSTGRES_URL` (or a prefixed `…_POSTGRES_URL`) is set by the Supabase integration.                                        |
 | `ADMIN_PASSWORD`                 | To use `/admin` | At least 16 characters; use a long random value. Admin sign-in is disabled without it. Mark it **Sensitive** in Vercel.                                                   |
 | `PUBLIC_ORIGIN`                  | No              | Origin written into card links. Defaults to `https://www.joinpatch.org`; must be `https` (or `http://localhost` for development). Never use a preview URL for real cards. |
 | `USER_CONTENT_ORIGIN`            | No              | Optional separate domain for owners' custom pages (see "Owner-written HTML and JS" below).                                                                                |
@@ -35,7 +39,20 @@ Security details of the connection:
 
 1. Import `jdharcourt/patch-portfolios` into Vercel and keep the detected **Next.js** preset. `package.json` pins Node `24.x`.
 2. Connect Supabase and set `ADMIN_PASSWORD` (steps 1 and 2), then redeploy.
-3. On the production URL, check that `/example` loads and that you can sign in at `/admin`. Generate one card, open its link, set it up, and confirm that `/profile/<name>` and `/studio` work.
+3. Open `/admin/api/health` on the production URL. A correctly configured deployment returns `"ok": true` with:
+   - `schemaVersion: 1`;
+   - `rowLevelSecurity: true`;
+   - `publicApiAccess: false`.
+
+   On failure it returns `503` with a `problem`:
+   - `not_configured`: no database variable, or the deployment predates it; redeploy.
+   - `tls`: certificate check failed; see `DATABASE_CA_CERT`.
+   - `authentication`: wrong password or project.
+   - `unreachable`: network or region.
+
+   It also shows `databaseRegion` and `functionRegion`, which should match (see Latency above). The check reveals no secrets.
+
+4. Check that `/example` loads and that you can sign in at `/admin`. Generate one card, open its link, set it up, and confirm that `/profile/<name>` and `/studio` work. Card numbers are permanent, so test cards use up the first numbers.
 
 Without a database variable, deployed pages that need data return an error rather than silently storing data where it would be lost.
 

@@ -7,7 +7,7 @@ import { publicOrigin } from "@/lib/security";
 import { adminSession } from "@/lib/server";
 
 export const metadata = {
-  title: "Card admin — Patch People",
+  title: "Card admin — Patch",
   robots: { index: false, follow: false },
 };
 

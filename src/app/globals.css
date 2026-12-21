@@ -696,7 +696,7 @@ svg {
 }
 .bio {
   font-size: 16px;
-  line-height: 1.85;
+  line-height: 30px;
   color: var(--muted);
   overflow-wrap: anywhere;
   max-width: 740px;
@@ -805,6 +805,8 @@ svg {
 .project-copy > .eyebrow {
   font-size: 9px;
   color: #6c7689;
+  display: block;
+  line-height: 14px;
 }
 .project h3 {
   font:
@@ -1724,4 +1726,7 @@ main:has(.studio-heading) {
 }
 .card-lookup {
   margin-bottom: 16px;
+}
+a.member-stamp:hover {
+  color: var(--accent);
 }

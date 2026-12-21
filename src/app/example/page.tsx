@@ -4,7 +4,7 @@ import ProfileView from "@/components/profile-view";
 import { sampleProfile } from "@/lib/profiles";
 
 export const metadata: Metadata = {
-  title: "Example portfolio — Patch People",
+  title: "Example profile — Patch",
   description: "A placeholder Patch community portfolio.",
 };
 
